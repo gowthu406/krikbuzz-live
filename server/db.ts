@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import { getDbTarget, resolveDbConfig, type DbSslConfig } from "./db-config";
 
 // The managed database closes a connection after about 340 seconds without
 // traffic, and TCP keep-alive does not prevent it. Keep this pool when changing
@@ -21,13 +22,14 @@ function isReadStatement(query: unknown): boolean {
   return typeof sql === "string" && /^\s*(select|show)\b/i.test(sql);
 }
 
-function createDb(uri: string) {
+function createDb(uri: string, ssl?: DbSslConfig) {
   const pool = mysql.createPool({
     uri,
     connectionLimit: 10,
     // mysql2 closes idle connections only when maxIdle is below connectionLimit.
     maxIdle: 5,
     idleTimeout: IDLE_TIMEOUT_MS,
+    ...(ssl ? { ssl } : {}),
   });
 
   // Retry a read once on another connection when its connection was lost.
@@ -49,15 +51,21 @@ function createDb(uri: string) {
 }
 
 let _db: ReturnType<typeof createDb> | null = null;
+let _activeTarget: string | null = null;
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  const target = getDbTarget();
+  if (!_db || _activeTarget !== target) {
     try {
-      _db = createDb(process.env.DATABASE_URL);
+      const config = resolveDbConfig();
+      if (!config) return null;
+      _db = createDb(config.uri, config.ssl);
+      _activeTarget = config.target;
     } catch (error) {
-      console.warn("[Database] Failed to connect:", error);
+      console.warn(`[Database] Failed to configure ${target} database:`, error instanceof Error ? error.message : safeDbErrorCode(error));
       _db = null;
+      _activeTarget = null;
     }
   }
   return _db;

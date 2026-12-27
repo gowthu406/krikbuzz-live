@@ -3,5 +3,9 @@ dist
 .git
 .env
 .env.*
+certs
+*.pem
+*.key
+tmp
 .manus-logs
 *.manus-starter-*

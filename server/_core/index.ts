@@ -16,7 +16,11 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   const db = await getDb();
-  if (!db) throw new Error("DATABASE_URL is required for Krikbuzz Live");
+  if (!db) {
+    throw new Error(
+      "Database configuration is missing. Set DATABASE_URL (DB_TARGET=local) or TIDB_DATABASE_URL + TIDB_SSL_CA (DB_TARGET=cloud).",
+    );
+  }
   await migrate(db, { migrationsFolder: path.resolve(process.cwd(), "drizzle") });
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
