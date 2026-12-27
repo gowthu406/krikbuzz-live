@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Krikbuzz Live — Every ball. Every call.",
+  "short_name": "Krikbuzz Live",
+  "description": "Follow every ball, call the next over, and ask the match.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090c0d",
+  "theme_color": "#090c0d",
+  "categories": ["sports", "entertainment"],
+  "icons": [
+    { "src": "/icons/krikbuzz-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/krikbuzz-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
